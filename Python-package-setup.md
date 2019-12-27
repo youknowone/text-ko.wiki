@@ -122,4 +122,16 @@ Note: setuptools의 test 명령은 deprecate 되었고 따라서 tests_require�
 
 반면 애플리케이션을 배포할 때는 개발할 때 사용한 것과 정확히 같은 버전을 배포환경에서도 똑같이 사용하는 것이 안전하다. 안타깝게도 파이썬 생태계에는 아직 이 역할을 돕는 표준 방법이 존재하지 않는 것처럼 보인다. (표준 방법은 없지만 여러 도구가 이런 역할을 지원하고는 있다)
 
+고전적인 방법은 pip freeze를 그대로 저장해두었다가 설치해 쓰는 것이다. venv나 pyenv-virtualenv를 이용해 잘 격리해 두었다면 큰 군더더기 없는 목록이 나오므로 충분히 실용적이다.
+```shell
+$ pip freeze > requirements.lock  # 개발 장비에서
+$ git commit requirements.lock
+...
+$ pip install -r requirements.lock  # 배포 또는 다른 개발 장비에서
+```
+만일 배포할 장비에서 내 코드 저장소에 접근할 수 없으면 다소 까다로울 수도 있다. pip freeze 가 내 프로젝트에 대해 올바른 의존성을 생성해내지 못하거나, 접근할 수 없는 저장소에 대한 의존성을 생성한다면 `-e .`을 추가하는 등의 방법으로 약간 손을 보자.
+
+## pyproject.toml
+
+생략
 
