@@ -6,10 +6,13 @@
 
 - 무엇보다 먼저, 아래의 모든 팁에 앞서, 내부가 궁금하지 않으면 [--opaque-type](https://rust-lang.github.io/rust-bindgen/opaque.html)을 사용해야 합니다. 이 기능을 미처 모르고 있었다면, 이 글보다는 [bindgen 책](https://rust-lang.github.io/rust-bindgen/)을 먼저 보셔야 합니다.
 - 단순한 C 구조체들은 큰 문제가 없는 경우가 많습니다. [std::is_standard_layout](https://en.cppreference.com/w/cpp/types/is_standard_layout)을 애용합시다.
-- 하지만 그러지 못할 때는, [!std::is_polymorphic](https://en.cppreference.com/w/cpp/types/is_polymorphic)을 애용합시다. vtable이 없으면 좀 더 낫습니다. bindgen이 생성해주는 vtable 필드는 단순한 경우는 맞지만 복잡한 경우는 난해해집니다.
+- 하지만 그러지 못할 때는, [!std::is_polymorphic](https://en.cppreference.com/w/cpp/types/is_polymorphic)을 애용합시다. vtable이 없으면 좀 더 낫습니다. bindgen이 생성해주는 vtable 필드는 단순한 경우는 맞기도 하지만 복잡한 경우는 잘 안맞습니다. 확실하지는 않지만, C++ 컴파일러로 clang이 아닌 다른 걸 사용하면 더 심각해진다는 추측을 하고 있습니다.
 - bindgen이 생성하는 최외부의 구조체나 클래스가 아닌 이상 `alignas` 사용을 경계하십시오. alignment가 적용된 구조체를 상속하거나 필드에 넣으면 레이아웃이 깨질 수 있습니다.
-- 위와 관련하여, 상속보다는 합성을 사용하는 것이 수동으로 alignment를 맞추기 유리하다는 점을 깨달았습니다.
+- `alignas`와 관련하여, 상속보다는 합성을 사용하는 것이 수동으로 alignment를 맞추기 유리하다는 점을 깨달았습니다.
 - 자료형 제너릭의 용법으로 쓰이는 템플릿은 대체로 안전합니다. 값 제너릭이나 특수화는 곤란합니다.
-- 크기가 0인 구조체와 배열을 정의하지 맙시다. 특히 이것들이 가장 바깥으로 노출되는 자료형이 아니면 더욱 그렇습니다.
+- 가능하다면 크기가 0인 구조체와 배열을 정의하지 맙시다. 특히 이것들이 가장 바깥으로 노출되는 자료형이 아니면 더욱 그렇습니다.
   - 꼭 필요하다면 배열이 낫습니다. std::array나 다른 0-sized 구조체보다는 배열이 훨씬 적은 문제를 일으킵니다. 적어도 크기가 0인 필드를 만들 때는요.
+  - 메모리 크기에 민감한 상황이 아니라면 uint64_t 필드 하나를 넣어두는 것이 대체로 편했습니다. 메모리 크기에 민감하다면 차라리 bindgen이 볼 때는 필드가 없는 게 더 나을지도 모릅니다.
+- 크기가 0이 아닌 경우에도, 구조체의 뒷부분이 alignment에 맞지 않게 비어있는 경우 이 구조체를 상속하거나 멤버변수로 넣으면 문제가 생길 수 있습니다.
+  - 구조체 A가 `struct A { uint64_t x; bool y; }`이고 `sizeof(A) == 16`이며 B가 `struct B { A a; bool z;}`나 `class B: A { bool z; }` 라고 가정해 봅시다. `z`를 어디에 붙이냐에 따라 크기가 달라지게 되고, 그것은 실제로 일어나는 일입니다.
 - 기피해야 한다고 언급한 모든 경우에도, 직접 allowlist에 넣은 자료형은 큰 문제가 없는 경우가 많습니다. 피할 수 없다면, 운이 좋기를!
