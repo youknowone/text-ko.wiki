@@ -5,7 +5,7 @@
 하지만 때로는 불운하게도 자료형에 직접 접근해야 할 일도 있는 법입니다. 오랜 기간 고난을 겪은 끝에 몇 가지 배운 바가 있으므로, 함께 불우한 처지에 놓인 bindgen을 굳이 어렵게 써야하는 동지들과 과거에 배운 것을 잊을 미래의 저를 위해 짧은 도움말을 남깁니다.
 
 - 무엇보다 먼저, 아래의 모든 팁에 앞서, 내부가 궁금하지 않으면 [--opaque-type](https://rust-lang.github.io/rust-bindgen/opaque.html)을 사용해야 합니다. 이 기능을 미처 모르고 있었다면, 이 글보다는 [bindgen 책](https://rust-lang.github.io/rust-bindgen/)을 먼저 보셔야 합니다.
-- 단순한 C 구조체들은 큰 문제가 없는 경우가 많습니다. `std::is_standard_layout`을 애용합시다.
+- 단순한 C 구조체들은 큰 문제가 없는 경우가 많습니다. [std::is_standard_layout](https://en.cppreference.com/w/cpp/types/is_standard_layout)을 애용합시다.
 - 하지만 그러지 못할 때는, [!std::is_polymorphic](https://en.cppreference.com/w/cpp/types/is_polymorphic)을 애용합시다. vtable이 없으면 좀 더 낫습니다. bindgen이 생성해주는 vtable 필드는 단순한 경우는 맞지만 복잡한 경우는 난해해집니다.
 - bindgen이 생성하는 최외부의 구조체나 클래스가 아닌 이상 `alignas` 사용을 경계하십시오. alignment가 적용된 구조체를 상속하거나 필드에 넣으면 레이아웃이 깨질 수 있습니다.
 - 위와 관련하여, 상속보다는 합성을 사용하는 것이 수동으로 alignment를 맞추기 유리하다는 점을 깨달았습니다.
